@@ -3,6 +3,12 @@
 # From 1 May 2026, n8n requires community nodes submitted for verification to
 # be published from GitHub Actions with an npm provenance statement.
 #
+# Official n8n starter publish path:
+#   npm run release
+# In GitHub Actions, n8n-node release detects GITHUB_ACTIONS, runs lint and
+# build, sets RELEASE_MODE=true so the prepublishOnly guard allows publish,
+# and publishes with provenance.
+#
 # One-time setup (npm currently recommends trusted publishing):
 # 1. The package must already exist on npm before a trusted publisher can be added.
 #    For the first publish, store a granular npm token as the GitHub Actions secret NPM_TOKEN.
@@ -63,17 +69,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Build
-        run: npm run build
-
-      - name: Publish
+      - name: Release
+        # Official n8n starter path. In CI this lints, builds, and publishes
+        # with provenance. RELEASE_MODE is set by n8n-node release so
+        # prepublishOnly does not block the publish.
+        #
+        # Option A (OIDC): leave NPM_TOKEN unset.
+        # Option B (token): NPM_TOKEN is written to npm auth and also passed
+        # as NODE_AUTH_TOKEN, matching current n8n-node release docs.
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -n "$NPM_TOKEN" ]; then
             npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
           fi
-          npm publish --provenance --access public
+          npm run release
