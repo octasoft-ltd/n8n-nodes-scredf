@@ -99,7 +99,7 @@ export function toScredfNodeError(
 		return error;
 	}
 
-	// n8n's request helper wraps every failed response in a NodeApiError and keeps Scredf's reply in
+	// n8n's request helper wraps every failed response in a NodeApiError and keeps ScreDF's reply in
 	// context.data, as bytes when the node asked for a binary file.
 	const err = (error ?? {}) as JsonObject;
 	const response = (err.response ?? err.cause ?? {}) as JsonObject;
@@ -110,22 +110,22 @@ export function toScredfNodeError(
 	const apiCode = typeof body?.error === 'string' ? body.error : undefined;
 
 	if (status === 401 || apiCode === 'unauthorized') {
-		return new NodeOperationError(context.getNode(), 'Scredf did not accept the API key', {
+		return new NodeOperationError(context.getNode(), 'ScreDF did not accept the API key', {
 			itemIndex,
 			description:
-				'Copy the current API key from the Scredf dashboard at https://www.scredf.com, then save it in the Scredf API credential',
+				'Copy the current API key from the ScreDF dashboard at https://www.scredf.com, then save it in the ScreDF API credential',
 		});
 	}
 
 	if (apiCode === 'quota_exceeded') {
-		return new NodeOperationError(context.getNode(), 'This Scredf account has used its monthly document quota', {
+		return new NodeOperationError(context.getNode(), 'This ScreDF account has used its monthly document quota', {
 			itemIndex,
 			description: 'Wait until the quota resets, or upgrade the plan on https://www.scredf.com/pricing',
 		});
 	}
 
 	if (status === 429) {
-		return new NodeOperationError(context.getNode(), 'Scredf is receiving requests too quickly', {
+		return new NodeOperationError(context.getNode(), 'ScreDF is receiving requests too quickly', {
 			itemIndex,
 			description:
 				'Wait a minute and try again. For many items, turn on Retry On Fail in the node settings, or send them in smaller batches with a Wait node',
@@ -135,7 +135,7 @@ export function toScredfNodeError(
 	if (status === 400 || status === 413 || status === 422) {
 		return new NodeOperationError(
 			context.getNode(),
-			apiMessage || 'Scredf could not use the values in this node',
+			apiMessage || 'ScreDF could not use the values in this node',
 			{
 				itemIndex,
 				description: 'Check the HTML, URL, template, and options, then run the node again',
@@ -150,8 +150,8 @@ export function toScredfNodeError(
 
 	return new NodeApiError(context.getNode(), err, {
 		itemIndex,
-		message: apiMessage || 'Scredf could not complete the request',
-		description: 'Check the Scredf API credential and the node fields, then try again',
+		message: apiMessage || 'ScreDF could not complete the request',
+		description: 'Check the ScreDF API credential and the node fields, then try again',
 	});
 }
 
