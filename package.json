@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-scredf",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Create PDFs and screenshots with the Scredf API",
 	"keywords": [
 		"n8n-community-node-package",

@@ -132,6 +132,10 @@ This node uses n8n community node API version 1. It is built with `@n8n/node-cli
 
 ## Version history
 
+### 0.1.1
+
+Published from GitHub Actions with npm trusted publishing and provenance.
+
 ### 0.1.0
 
 First publishable release: PDF from HTML, URL, or template; screenshot from URL or HTML; binary or URL output.
