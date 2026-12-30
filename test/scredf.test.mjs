@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const { NodeApiError } = require('n8n-workflow');
 const { toScredfNodeError } = require('../dist/nodes/Scredf/GenericFunctions.js');
 const { Scredf } = require('../dist/nodes/Scredf/Scredf.node.js');
+const { ScredfApi } = require('../dist/credentials/ScredfApi.credentials.js');
 
 const node = { name: 'Scredf', type: 'scredf', typeVersion: 1, position: [0, 0], parameters: {} };
 
@@ -95,4 +96,13 @@ test('sends quality only for formats that have it', async () => {
 		await new Scredf().execute.call(ctx);
 		assert.equal(ctx.requests[0].body.options.quality, expected);
 	}
+});
+
+test('shows the name ScreDF and keeps the saved node and credential types', () => {
+	const { description } = new Scredf();
+	assert.equal(description.displayName, 'ScreDF');
+	assert.equal(description.defaults.name, 'ScreDF');
+	assert.equal(description.name, 'scredf');
+	assert.equal(new ScredfApi().displayName, 'ScreDF API');
+	assert.equal(new ScredfApi().name, 'scredfApi');
 });

@@ -19,15 +19,15 @@ import {
 
 export class Scredf implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Scredf',
+		displayName: 'ScreDF',
 		name: 'scredf',
 		icon: { light: 'file:scredf.svg', dark: 'file:scredf.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Create PDFs and screenshots with Scredf',
+		description: 'Create PDFs and screenshots with ScreDF',
 		defaults: {
-			name: 'Scredf',
+			name: 'ScreDF',
 		},
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
@@ -77,7 +77,7 @@ export class Scredf implements INodeType {
 						name: 'From Template',
 						value: 'fromTemplate',
 						action: 'Create a PDF from a template',
-						description: 'Fill a built-in or saved Scredf template with JSON data',
+						description: 'Fill a built-in or saved ScreDF template with JSON data',
 					},
 					{
 						name: 'From URL',
@@ -391,7 +391,7 @@ export class Scredf implements INodeType {
 				const saved = (response.custom ?? []).map((template) => ({
 					name: template.name,
 					value: template.id,
-					description: 'Saved in your Scredf account',
+					description: 'Saved in your ScreDF account',
 				}));
 				return [...saved, ...builtIn];
 			},

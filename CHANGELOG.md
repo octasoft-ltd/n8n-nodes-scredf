@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Show the product name as ScreDF, short for screenshots and PDF. The package name, node type and saved credentials are unchanged
+
 ## 0.1.2
 
 - Show Scredf's own error messages. n8n's generic "Bad request" and "Forbidden" text was shown instead

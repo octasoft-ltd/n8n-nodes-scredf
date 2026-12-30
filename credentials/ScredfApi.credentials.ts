@@ -9,7 +9,7 @@ import type {
 export class ScredfApi implements ICredentialType {
 	name = 'scredfApi';
 
-	displayName = 'Scredf API';
+	displayName = 'ScreDF API';
 
 	icon: Icon = { light: 'file:../nodes/Scredf/scredf.svg', dark: 'file:../nodes/Scredf/scredf.dark.svg' };
 
@@ -23,7 +23,7 @@ export class ScredfApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
-			description: 'API key from the Scredf dashboard',
+			description: 'API key from the ScreDF dashboard',
 		},
 		{
 			displayName: 'Base URL',
@@ -31,7 +31,7 @@ export class ScredfApi implements ICredentialType {
 			type: 'string',
 			default: 'https://api.scredf.com',
 			placeholder: 'e.g. https://api.scredf.com',
-			description: 'Scredf origin with no trailing slash. Use http://localhost:3000 for local development',
+			description: 'ScreDF origin with no trailing slash. Use http://localhost:3000 for local development',
 		},
 	];
 
