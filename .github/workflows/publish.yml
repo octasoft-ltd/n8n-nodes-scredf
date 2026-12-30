@@ -1,0 +1,79 @@
+# Publishes n8n-nodes-scredf to npm when a v* or n8n-v* tag is pushed.
+#
+# From 1 May 2026, n8n requires community nodes submitted for verification to
+# be published from GitHub Actions with an npm provenance statement.
+#
+# One-time setup (npm currently recommends trusted publishing):
+# 1. The package must already exist on npm before a trusted publisher can be added.
+#    For the first publish, store a granular npm token as the GitHub Actions secret NPM_TOKEN.
+# 2. After the first publish, on npmjs.com open the package Settings → Trusted Publisher → GitHub Actions:
+#      Organization or user: octasoft-ltd
+#      Repository: n8n-nodes-scredf
+#      Workflow filename: publish.yml
+#      Allowed actions: enable npm publish
+# 3. After trusted publishing works, set Publishing access to
+#    "Require two-factor authentication and disallow tokens".
+#
+# This repository is public, which npm requires for provenance.
+#
+# Release:
+#   1. Set package.json version, for example 0.1.0
+#   2. git tag v0.1.0    # or n8n-v0.1.0
+#   3. git push origin v0.1.0
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'n8n-v*'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          cache: npm
+          package-manager-cache: false
+
+      - name: Check tag matches package version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="${GITHUB_REF_NAME}"
+          TAG="${TAG#n8n-v}"
+          TAG="${TAG#v}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
+          npm publish --provenance --access public

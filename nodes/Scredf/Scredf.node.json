@@ -1,0 +1,19 @@
+{
+	"node": "n8n-nodes-scredf.scredf",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Utility", "Development"],
+	"alias": ["pdf", "screenshot", "invoice", "html to pdf"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://www.scredf.com/docs"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://www.scredf.com/docs"
+			}
+		]
+	}
+}
