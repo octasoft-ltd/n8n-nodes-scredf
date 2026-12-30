@@ -95,13 +95,16 @@ export function toScredfNodeError(
 	error: unknown,
 	itemIndex: number,
 ): NodeApiError | NodeOperationError {
-	if (error instanceof NodeOperationError || error instanceof NodeApiError) {
+	if (error instanceof NodeOperationError) {
 		return error;
 	}
 
+	// n8n's request helper wraps every failed response in a NodeApiError and keeps Scredf's reply in
+	// context.data, as bytes when the node asked for a binary file.
 	const err = (error ?? {}) as JsonObject;
 	const response = (err.response ?? err.cause ?? {}) as JsonObject;
-	const body = decodeErrorBody(err.error ?? err.body ?? response.body ?? response.data);
+	const errorContext = (err.context ?? {}) as JsonObject;
+	const body = decodeErrorBody(errorContext.data ?? err.error ?? err.body ?? response.body ?? response.data);
 	const status = statusFromError(err) ?? statusFromError(response);
 	const apiMessage = typeof body?.message === 'string' ? body.message : undefined;
 	const apiCode = typeof body?.error === 'string' ? body.error : undefined;
@@ -114,10 +117,18 @@ export function toScredfNodeError(
 		});
 	}
 
-	if (status === 429 || apiCode === 'quota_exceeded') {
+	if (apiCode === 'quota_exceeded') {
 		return new NodeOperationError(context.getNode(), 'This Scredf account has used its monthly document quota', {
 			itemIndex,
 			description: 'Wait until the quota resets, or upgrade the plan on https://www.scredf.com/pricing',
+		});
+	}
+
+	if (status === 429) {
+		return new NodeOperationError(context.getNode(), 'Scredf is receiving requests too quickly', {
+			itemIndex,
+			description:
+				'Wait a minute and try again. For many items, turn on Retry On Fail in the node settings, or send them in smaller batches with a Wait node',
 		});
 	}
 
@@ -130,6 +141,11 @@ export function toScredfNodeError(
 				description: 'Check the HTML, URL, template, and options, then run the node again',
 			},
 		);
+	}
+
+	if (error instanceof NodeApiError) {
+		error.context.itemIndex = itemIndex;
+		return error;
 	}
 
 	return new NodeApiError(context.getNode(), err, {

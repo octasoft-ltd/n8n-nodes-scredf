@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2
+
+- Show Scredf's own error messages. n8n's generic "Bad request" and "Forbidden" text was shown instead
+- Tell a short-term rate limit apart from a used-up monthly quota
+- List your saved templates, not only the built-in ones
+- Send failed items to the error output when "On Error" is set to "Continue (using error output)"
+- Add the Tabloid page size and a quality setting for JPEG and WebP screenshots
+
 ## 0.1.1
 
 - Publish from GitHub Actions with npm trusted publishing and provenance
