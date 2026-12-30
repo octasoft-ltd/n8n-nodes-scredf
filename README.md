@@ -42,16 +42,16 @@ Restart n8n after a manual install.
 
 - From HTML: render HTML into a PDF
 - From URL: render a public web page into a PDF
-- From Template: fill a built-in Scredf template with JSON data. The template list is loaded from `GET /v1/templates`
+- From Template: fill a built-in template, or one you saved in Scredf, with JSON data. The template list is loaded from `GET /v1/templates`
 
-PDF options: page size, margins, landscape, header, and footer.
+PDF options: page size (A3, A4, A5, Legal, Letter, or Tabloid), margins, landscape, header, and footer.
 
 **Screenshot**
 
 - From URL: capture a public web page
 - From HTML: capture HTML as an image
 
-Screenshot options: viewport width and height, full page, format (`png`, `jpeg`, or `webp`), and delay.
+Screenshot options: viewport width and height, full page, format (`png`, `jpeg`, or `webp`), quality (JPEG and WebP), and delay.
 
 Each operation can return the file as n8n binary data, or as a temporary download URL.
 
@@ -61,7 +61,7 @@ Each operation can return the file as n8n binary data, or as a temporary downloa
 2. Copy the API key from the dashboard.
 3. In n8n, create a **Scredf API** credential.
 4. Paste the API key. n8n sends it as `Authorization: Bearer <api key>`.
-5. Leave **Base URL** as `https://www.scredf.com` unless you are calling a local Scredf server.
+5. Leave **Base URL** as `https://api.scredf.com` unless you are calling a local Scredf server.
 
 The credential test calls `GET /v1/usage`. A missing or invalid key returns HTTP 401 with `Provide a valid API key.`
 
@@ -74,7 +74,8 @@ This node uses n8n community node API version 1. It is built with `@n8n/node-cli
 - Use **Return → Binary** when the next node needs the file, for example Gmail, Google Drive, or Write Binary File.
 - Use **Return → URL** when a later step only needs a download link. Scredf keeps that file for one hour.
 - Template data must be a JSON object. You can type JSON or map an object from a previous node.
-- A successful PDF or screenshot counts against the monthly Scredf quota. When the quota is used up, Scredf returns HTTP 429.
+- A successful PDF or screenshot counts against the monthly Scredf quota. When the quota is used up, Scredf returns HTTP 429 with `quota_exceeded`.
+- Scredf accepts up to 30 PDFs or screenshots a minute for each account. Above that it returns HTTP 429 with `rate_limited`. For long lists, turn on **Retry On Fail** in the node settings or send items in batches.
 
 ## Example workflows
 
@@ -131,6 +132,10 @@ This node uses n8n community node API version 1. It is built with `@n8n/node-cli
 * [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/installation/)
 
 ## Version history
+
+### 0.1.2
+
+Clearer errors, saved templates in the template list, working error output, Tabloid pages, and screenshot quality.
 
 ### 0.1.1
 

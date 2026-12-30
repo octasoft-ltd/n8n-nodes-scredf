@@ -29,8 +29,8 @@ export class ScredfApi implements ICredentialType {
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
-			default: 'https://www.scredf.com',
-			placeholder: 'e.g. https://www.scredf.com',
+			default: 'https://api.scredf.com',
+			placeholder: 'e.g. https://api.scredf.com',
 			description: 'Scredf origin with no trailing slash. Use http://localhost:3000 for local development',
 		},
 	];

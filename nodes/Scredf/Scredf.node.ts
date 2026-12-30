@@ -77,7 +77,7 @@ export class Scredf implements INodeType {
 						name: 'From Template',
 						value: 'fromTemplate',
 						action: 'Create a PDF from a template',
-						description: 'Fill a built-in Scredf template with JSON data',
+						description: 'Fill a built-in or saved Scredf template with JSON data',
 					},
 					{
 						name: 'From URL',
@@ -285,6 +285,7 @@ export class Scredf implements INodeType {
 							{ name: 'A5', value: 'A5' },
 							{ name: 'Legal', value: 'Legal' },
 							{ name: 'Letter', value: 'Letter' },
+							{ name: 'Tabloid', value: 'Tabloid' },
 						],
 						default: 'A4',
 						description: 'Paper size for the PDF',
@@ -334,11 +335,23 @@ export class Scredf implements INodeType {
 						description: 'Whether to capture the full scrollable page',
 					},
 					{
+						displayName: 'Quality',
+						name: 'quality',
+						type: 'number',
+						typeOptions: {
+							minValue: 0,
+							maxValue: 100,
+						},
+						default: 80,
+						description: 'Image quality from 0 to 100. Applies to JPEG and WebP.',
+					},
+					{
 						displayName: 'Viewport Height',
 						name: 'viewportHeight',
 						type: 'number',
 						typeOptions: {
 							minValue: 1,
+							maxValue: 2160,
 						},
 						default: 720,
 						description: 'Browser viewport height in pixels',
@@ -349,6 +362,7 @@ export class Scredf implements INodeType {
 						type: 'number',
 						typeOptions: {
 							minValue: 1,
+							maxValue: 3840,
 						},
 						default: 1280,
 						description: 'Browser viewport width in pixels',
@@ -364,13 +378,22 @@ export class Scredf implements INodeType {
 				const response = (await scredfApiRequest.call(this, {
 					method: 'GET',
 					path: '/v1/templates',
-				})) as { templates?: Array<{ id: string; name: string; description?: string }> };
+				})) as {
+					templates?: Array<{ id: string; name: string; description?: string }>;
+					custom?: Array<{ id: string; name: string }>;
+				};
 
-				return (response.templates ?? []).map((template) => ({
+				const builtIn = (response.templates ?? []).map((template) => ({
 					name: template.name,
 					value: template.id,
 					description: template.description,
 				}));
+				const saved = (response.custom ?? []).map((template) => ({
+					name: template.name,
+					value: template.id,
+					description: 'Saved in your Scredf account',
+				}));
+				return [...saved, ...builtIn];
 			},
 		},
 	};
@@ -461,6 +484,7 @@ export class Scredf implements INodeType {
 							format,
 							fullPage: screenshotOptions.fullPage ?? true,
 							delay: screenshotOptions.delay ?? 0,
+							quality: format === 'png' ? undefined : screenshotOptions.quality,
 							viewport: {
 								width: screenshotOptions.viewportWidth ?? 1280,
 								height: screenshotOptions.viewportHeight ?? 720,
@@ -511,7 +535,8 @@ export class Scredf implements INodeType {
 				const nodeError = toScredfNodeError(this, error, itemIndex);
 				if (this.continueOnFail()) {
 					returnData.push({
-						json: { message: nodeError.message },
+						// n8n sends an item to the error output only when its JSON has an `error` key.
+						json: { error: nodeError.message, message: nodeError.message },
 						pairedItem: { item: itemIndex },
 					});
 					continue;
