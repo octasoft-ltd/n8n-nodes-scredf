@@ -61,7 +61,7 @@ Each operation can return the file as n8n binary data, or as a temporary downloa
 2. Copy the API key from the dashboard.
 3. In n8n, create a **Scredf API** credential.
 4. Paste the API key. n8n sends it as `Authorization: Bearer <api key>`.
-5. Leave **Base URL** as `https://www.scredf.com` unless you are calling a local Scredf server.
+5. Leave **Base URL** as `https://api.scredf.com` unless you are calling a local Scredf server.
 
 The credential test calls `GET /v1/usage`. A missing or invalid key returns HTTP 401 with `Provide a valid API key.`
 

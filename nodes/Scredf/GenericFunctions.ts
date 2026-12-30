@@ -1,7 +1,7 @@
 import type { IDataObject, IExecuteFunctions, ILoadOptionsFunctions, JsonObject } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
-export const DEFAULT_BASE_URL = 'https://www.scredf.com';
+export const DEFAULT_BASE_URL = 'https://api.scredf.com';
 
 type ScredfContext = IExecuteFunctions | ILoadOptionsFunctions;
 

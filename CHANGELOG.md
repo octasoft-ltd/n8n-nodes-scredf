@@ -6,6 +6,7 @@
 - Tell a short-term rate limit apart from a used-up monthly quota
 - List your saved templates, not only the built-in ones
 - Send failed items to the error output when "On Error" is set to "Continue (using error output)"
+- Use `https://api.scredf.com` as the default address for new credentials. Saved credentials keep working as they are
 - Add the Tabloid page size and a quality setting for JPEG and WebP screenshots
 
 ## 0.1.1
