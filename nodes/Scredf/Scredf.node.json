@@ -3,7 +3,7 @@
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Utility", "Development"],
-	"alias": ["pdf", "screenshot", "invoice", "html to pdf"],
+	"alias": ["pdf", "screenshot", "invoice", "html to pdf", "document", "word", "excel", "merge pdf"],
 	"resources": {
 		"credentialDocumentation": [
 			{
