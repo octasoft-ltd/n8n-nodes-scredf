@@ -9,6 +9,10 @@ import type {
 } from 'n8n-workflow';
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
+import { getTemplates as getOfficeTemplates } from './DocumentApi';
+import { filenameField, filenameOption, binaryFilename } from './OutputFilename';
+import { documentFields } from './DocumentDescription';
+import { executeDocuments } from './DocumentExecute';
 import {
 	parseJsonParameter,
 	screenshotMime,
@@ -25,7 +29,7 @@ export class Scredf implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Create PDFs and screenshots with ScreDF',
+		description: 'Create and edit documents and capture screenshots with ScreDF',
 		defaults: {
 			name: 'ScreDF',
 		},
@@ -45,6 +49,10 @@ export class Scredf implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
+					{
+						name: 'Document',
+						value: 'document',
+					},
 					{
 						name: 'PDF',
 						value: 'pdf',
@@ -177,6 +185,7 @@ export class Scredf implements INodeType {
 					},
 				},
 			},
+			...documentFields,
 			{
 				displayName: 'Return',
 				name: 'returnAs',
@@ -222,6 +231,7 @@ export class Scredf implements INodeType {
 					},
 				},
 				options: [
+					filenameField,
 					{
 						displayName: 'Footer',
 						name: 'footer',
@@ -315,6 +325,7 @@ export class Scredf implements INodeType {
 						default: 0,
 						description: 'Milliseconds to wait after the page loads before capturing',
 					},
+					filenameField,
 					{
 						displayName: 'Format',
 						name: 'format',
@@ -374,6 +385,12 @@ export class Scredf implements INodeType {
 
 	methods = {
 		loadOptions: {
+			async getDocxTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return await getOfficeTemplates(this, 'docx');
+			},
+			async getXlsxTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return await getOfficeTemplates(this, 'xlsx');
+			},
 			async getTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				const response = (await scredfApiRequest.call(this, {
 					method: 'GET',
@@ -400,6 +417,9 @@ export class Scredf implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
+		if (items.length && this.getNodeParameter('resource', 0) === 'document') {
+			return [await executeDocuments.call(this, items)];
+		}
 		const returnData: INodeExecutionData[] = [];
 
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
@@ -413,6 +433,7 @@ export class Scredf implements INodeType {
 					const pdfOptions = this.getNodeParameter('pdfOptions', itemIndex, {}) as IDataObject;
 					const body: IDataObject = {
 						options: {
+							...filenameOption(pdfOptions),
 							pageSize: pdfOptions.pageSize ?? 'A4',
 							landscape: Boolean(pdfOptions.landscape),
 							header: pdfOptions.header || undefined,
@@ -463,13 +484,14 @@ export class Scredf implements INodeType {
 							body,
 							binary: true,
 						})) as { body: ArrayBuffer | Buffer };
+						const fileName = binaryFilename(pdfOptions, response, 'document.pdf');
 						const binary = await this.helpers.prepareBinaryData(
 							toBuffer(response.body),
-							'document.pdf',
+							fileName,
 							'application/pdf',
 						);
 						returnData.push({
-							json: { fileName: 'document.pdf', contentType: 'application/pdf' },
+							json: { fileName, contentType: 'application/pdf' },
 							binary: { [binaryPropertyName]: binary },
 							pairedItem: { item: itemIndex },
 						});
@@ -478,10 +500,11 @@ export class Scredf implements INodeType {
 					const screenshotOptions = this.getNodeParameter('screenshotOptions', itemIndex, {}) as IDataObject;
 					const format = String(screenshotOptions.format ?? 'png');
 					const { mimeType, extension } = screenshotMime(format);
-					const fileName = `screenshot.${extension}`;
+					const defaultName = `screenshot.${extension}`;
 					const body: IDataObject = {
 						options: {
 							format,
+							...filenameOption(screenshotOptions),
 							fullPage: screenshotOptions.fullPage ?? true,
 							delay: screenshotOptions.delay ?? 0,
 							quality: format === 'png' ? undefined : screenshotOptions.quality,
@@ -521,6 +544,7 @@ export class Scredf implements INodeType {
 							body,
 							binary: true,
 						})) as { body: ArrayBuffer | Buffer };
+						const fileName = binaryFilename(screenshotOptions, response, defaultName);
 						const binary = await this.helpers.prepareBinaryData(toBuffer(response.body), fileName, mimeType);
 						returnData.push({
 							json: { fileName, contentType: mimeType },

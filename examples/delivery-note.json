@@ -1,0 +1,182 @@
+{
+  "name": "Stamp and assemble a delivery note",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "e5900242-0000-4100-9000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e5900242-0000-4100-9000-000000000002",
+      "name": "Create delivery note",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        246,
+        0
+      ],
+      "parameters": {
+        "resource": "pdf",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "operation": "fromHtml",
+        "html": "<main style=\"font:16pt sans-serif\"><h1>Shipment AW-1048</h1><p>1 × display stand</p><h2 style=\"break-before:page\">Delivery record</h2><p>Leave at reception</p></main>",
+        "pdfOptions": {
+          "pageSize": "A4"
+        }
+      }
+    },
+    {
+      "id": "e5900242-0000-4100-9000-000000000003",
+      "name": "Stamp draft",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        492,
+        0
+      ],
+      "parameters": {
+        "resource": "document",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "fileSource": "binary",
+        "inputBinaryField": "data",
+        "operation": "watermark",
+        "watermarkType": "text",
+        "text": "Draft",
+        "markOptions": {
+          "position": "center",
+          "opacity": 0.2
+        }
+      }
+    },
+    {
+      "id": "e5900242-0000-4100-9000-000000000004",
+      "name": "Separate pages",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        738,
+        0
+      ],
+      "parameters": {
+        "resource": "document",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "fileSource": "binary",
+        "inputBinaryField": "data",
+        "operation": "split",
+        "splitBy": "every",
+        "every": 1
+      }
+    },
+    {
+      "id": "e5900242-0000-4100-9000-000000000005",
+      "name": "Reassemble pages",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        984,
+        0
+      ],
+      "parameters": {
+        "resource": "document",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "fileSource": "binary",
+        "inputBinaryField": "data",
+        "operation": "merge",
+        "mergeMode": "items"
+      }
+    },
+    {
+      "id": "e5900242-0000-4100-9000-000000000006",
+      "name": "Number final copy",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        1230,
+        0
+      ],
+      "parameters": {
+        "resource": "document",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "fileSource": "binary",
+        "inputBinaryField": "data",
+        "operation": "pageNumbers",
+        "numberOptions": {
+          "format": "Page {page} of {pages}",
+          "position": "bottom-right"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create delivery note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create delivery note": {
+      "main": [
+        [
+          {
+            "node": "Stamp draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp draft": {
+      "main": [
+        [
+          {
+            "node": "Separate pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separate pages": {
+      "main": [
+        [
+          {
+            "node": "Reassemble pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reassemble pages": {
+      "main": [
+        [
+          {
+            "node": "Number final copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

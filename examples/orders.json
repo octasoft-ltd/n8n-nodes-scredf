@@ -1,0 +1,76 @@
+{
+  "name": "Create a Word order and Excel workbook",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "e5900243-0000-4100-9000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e5900243-0000-4100-9000-000000000002",
+      "name": "Fill order",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        246,
+        0
+      ],
+      "parameters": {
+        "resource": "document",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "operation": "fillWord",
+        "fileSource": "url",
+        "inputUrl": "https://www.scredf.com/samples/order.docx",
+        "officeData": "{\n  \"supplier\": \"Ashwood Workshop\",\n  \"reference\": \"AW-1048\",\n  \"customer\": {\n    \"name\": \"Willow Lane Studio\"\n  },\n  \"delivery\": \"14 January 2027\",\n  \"items\": [\n    {\n      \"name\": \"Oak display stand\",\n      \"qty\": 2,\n      \"amount\": 84\n    },\n    {\n      \"name\": \"Brass label holder\",\n      \"qty\": 6,\n      \"amount\": 27.9\n    },\n    {\n      \"name\": \"Cotton dust cover\",\n      \"qty\": 2,\n      \"amount\": 18.6\n    }\n  ],\n  \"total\": 130.5,\n  \"status\": \"Paid in full\",\n  \"address\": \"Willow Lane Studio\\nUnit 4, Field Court\\nYork\",\n  \"note\": \"Please deliver to the workshop entrance.\",\n  \"contact\": \"orders@example.com\"\n}"
+      }
+    },
+    {
+      "id": "e5900243-0000-4100-9000-000000000003",
+      "name": "Fill workbook",
+      "type": "n8n-nodes-scredf.scredf",
+      "typeVersion": 1,
+      "position": [
+        246,
+        180
+      ],
+      "parameters": {
+        "resource": "document",
+        "returnAs": "binary",
+        "binaryPropertyName": "data",
+        "operation": "fillExcel",
+        "fileSource": "url",
+        "inputUrl": "https://www.scredf.com/samples/order.xlsx",
+        "officeData": "{\n  \"supplier\": \"Ashwood Workshop\",\n  \"reference\": \"AW-1048\",\n  \"customer\": {\n    \"name\": \"Willow Lane Studio\"\n  },\n  \"delivery\": \"14 January 2027\",\n  \"items\": [\n    {\n      \"name\": \"Oak display stand\",\n      \"qty\": 2,\n      \"amount\": 84\n    },\n    {\n      \"name\": \"Brass label holder\",\n      \"qty\": 6,\n      \"amount\": 27.9\n    },\n    {\n      \"name\": \"Cotton dust cover\",\n      \"qty\": 2,\n      \"amount\": 18.6\n    }\n  ],\n  \"total\": 130.5,\n  \"status\": \"Paid in full\",\n  \"address\": \"Willow Lane Studio\\nUnit 4, Field Court\\nYork\",\n  \"note\": \"Please deliver to the workshop entrance.\",\n  \"contact\": \"orders@example.com\"\n}"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Fill order",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fill workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

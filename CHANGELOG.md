@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Add Document actions for merging, splitting, filling, watermarking, numbering and protecting PDFs
+- Fill editable Word and Excel files from binary data, public URLs or saved templates
+- Add an optional download name to the PDF and Screenshot options
+- Keep existing PDF and screenshot operations, credential fields and binary output defaults
+- Check the key and service address before sending a request and refuse API redirects
+- Include two example workflows without saved credentials
+
 ## 0.1.3
 
 - Show the product name as ScreDF, short for screenshots and PDF. The package name, node type and saved credentials are unchanged
